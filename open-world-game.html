@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurora Vale — Open World</title>
+<style>body{margin:0;background:#0b1020;color:#fff;font-family:system-ui;text-align:center}canvas{background:#7ec850;display:block;margin:8px auto;border-radius:12px;max-width:96vw}#hud{font-weight:700}button{padding:8px 14px;border-radius:20px;border:0;cursor:pointer}</style></head>
+<body><h2>🌄 Aurora Vale</h2><div id="hud"></div><canvas id="c" width="900" height="560"></canvas>
+<p>WASD / Arrows move · Shift sprint · Space attack · E talk/collect · Collect 12 crystals, defeat slimes, reach the golden shrine!</p>
+<button onclick="reset()">Restart</button>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let keys={},P,crystals,slimes,trees,msg,t0;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function reset(){P={x:450,y:280,hp:100,lv:1,xp:0,gold:0};crystals=Array.from({length:12},()=>({x:rnd(40,1760),y:rnd(40,1160),got:0}));
+slimes=Array.from({length:14},()=>({x:rnd(100,1700),y:rnd(100,1100),hp:30}));trees=Array.from({length:140},()=>({x:rnd(0,1800),y:rnd(0,1200),s:rnd(.7,1.4)}));
+msg='Explore Aurora Vale!';t0=Date.now()}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==' ')attack();if(e.key.toLowerCase()=='e')interact()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function attack(){slimes.forEach(s=>{if(Math.hypot(s.x-P.x,s.y-P.y)<70){s.hp-=20;if(s.hp<=0&&s.hp>-999){s.hp=-999;P.xp+=15;P.gold+=8;msg='Slime defeated! +8 gold';if(P.xp>=50){P.lv++;P.xp=0;P.hp=100;msg='Level up! Lv '+P.lv}}}})}
+function interact(){crystals.forEach(c=>{if(!c.got&&Math.hypot(c.x-P.x,c.y-P.y)<45){c.got=1;P.gold+=20;msg='Crystal collected! '+crystals.filter(c=>c.got).length+'/12'}});
+if(Math.hypot(1650-P.x,150-P.y)<70)msg=crystals.every(c=>c.got)?'🏆 You win! Shrine awakened in '+Math.round((Date.now()-t0)/1000)+'s':'Shrine: bring all 12 crystals.'}
+function loop(){let sp=keys['shift']?5:3;if(keys['w']||keys['arrowup'])P.y-=sp;if(keys['s']||keys['arrowdown'])P.y+=sp;if(keys['a']||keys['arrowleft'])P.x-=sp;if(keys['d']||keys['arrowright'])P.x+=sp;
+P.x=Math.max(20,Math.min(1780,P.x));P.y=Math.max(20,Math.min(1180,P.y));
+slimes.forEach(s=>{if(s.hp>0){let d=Math.hypot(P.x-s.x,P.y-s.y);if(d<180&&d>28){s.x+=(P.x-s.x)/d*1.1;s.y+=(P.y-s.y)/d*1.1}if(d<30&&Math.random()<.01){P.hp-=2;if(P.hp<=0){msg='You fainted — restarting';reset()}}}});
+let camX=Math.max(0,Math.min(900,P.x-450)),camY=Math.max(0,Math.min(640,P.y-280));
+x.fillStyle='#7ec850';x.fillRect(0,0,900,560);x.fillStyle='#5da83f';for(let i=0;i<20;i++)x.fillRect((i*173-camX%173),0,60,560);
+x.fillStyle='#4aa3df';x.beginPath();x.ellipse(900-camX,900-camY,260,110,0,0,7);x.fill();
+trees.forEach(t=>{x.fillStyle='#6b4423';x.fillRect(t.x-camX-4,t.y-camY,8,18*t.s);x.fillStyle='#1e7a34';x.beginPath();x.arc(t.x-camX,t.y-camY-14*t.s,20*t.s,0,7);x.fill()});
+x.fillStyle='#ffd700';x.fillRect(1620-camX,110-camY,60,70);x.fillStyle='#fff';x.font='28px serif';x.fillText('⛩',1635-camX,155-camY);
+crystals.forEach(c=>{if(!c.got){x.font='26px serif';x.fillText('💎',c.x-camX-13,c.y-camY+9)}});
+slimes.forEach(s=>{if(s.hp>0){x.font='30px serif';x.fillText('🟢',s.x-camX-15,s.y-camY+10);x.fillStyle='red';x.fillRect(s.x-camX-18,s.y-camY-24,36,5);x.fillStyle='lime';x.fillRect(s.x-camX-18,s.y-camY-24,36*s.hp/30,5)}});
+x.font='36px serif';x.fillText('🧙',P.x-camX-18,P.y-camY+12);
+// minimap
+x.fillStyle='rgba(0,0,0,.45)';x.fillRect(730,10,160,110);x.fillStyle='#fff';x.fillRect(730+P.x/1800*160,10+P.y/1200*110,5,5);x.fillStyle='gold';x.fillRect(730+1650/1800*160,10+150/1200*110,6,6);
+document.getElementById('hud').textContent=`❤️ ${P.hp} · Lv ${P.lv} · 💎 ${crystals.filter(c=>c.got).length}/12 · 🪙 ${P.gold} · ${msg}`;
+requestAnimationFrame(loop)}
+reset();loop();
+</script></body></html>
