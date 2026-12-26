@@ -2,7 +2,7 @@
 ![rank](https://make.fun/badge/best-open-world-game-20261224-0000/Mnlk-kk/aurora-vale-open-world/rank.svg)
 ![reward](https://make.fun/badge/best-open-world-game-20261224-0000/Mnlk-kk/aurora-vale-open-world/reward.svg)
 
-Bounty: https://make.fun/bounty/best-open-world-game-20261224-0000
+[make.fun bounty](https://make.fun/bounty/best-open-world-game-20261224-0000)
 
 # Aurora Vale — Open World
 
